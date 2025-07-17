@@ -1,0 +1,129 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  username          String   @unique
+  password          String
+  name              String?
+  avatar            String?
+  role              String   @default("USER") // USER, ADMIN, SCHOOL_ADMIN
+  userType          String   @default("SCHOOL_MEMBER") // SCHOOL_MEMBER, PARENT, GUEST
+  schoolId          String?
+  school            School?  @relation(fields: [schoolId], references: [id])
+  isEmailVerified   Boolean  @default(false)
+  associatedEmail   String?  // 关联的家长邮箱
+  associatedUser    User?    @relation("UserAssociation", fields: [associatedEmail], references: [email])
+  associatedUsers   User[]   @relation("UserAssociation")
+  posts             Post[]
+  comments          Comment[]
+  feedback          Feedback[]
+  likes             Like[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("users")
+}
+
+model School {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  nameEn      String?
+  address     String
+  email       String?
+  phone       String?
+  website     String?
+  description String?
+  curriculum  String?
+  founded     Int?
+  logo        String?
+  posts       Post[]
+  users       User[]
+  feedback    Feedback[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("schools")
+}
+
+model Category {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String?
+  posts       Post[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("categories")
+}
+
+model Post {
+  id         String   @id @default(cuid())
+  title      String
+  content    String
+  published  Boolean  @default(false)
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  schoolId   String?
+  school     School?  @relation(fields: [schoolId], references: [id])
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+  comments   Comment[]
+  likes      Like[]
+  views      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("posts")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("comments")
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@map("likes")
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  type      String   // SUGGESTION, COMPLAINT, QUESTION, OTHER
+  status    String   @default("PENDING") // PENDING, IN_PROGRESS, RESOLVED, CLOSED
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("feedback")
+} 
