@@ -81,25 +81,14 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* 背景装饰 */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500"></div>
-      <div className="absolute inset-0 opacity-30" style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
-      }}></div>
-      
-      {/* 浮动装饰元素 */}
-      <div className="absolute top-20 left-10 w-32 h-32 bg-white/10 rounded-full blur-xl animate-pulse"></div>
-      <div className="absolute bottom-20 right-10 w-40 h-40 bg-purple-300/20 rounded-full blur-xl animate-pulse" style={{animationDelay: '1s'}}></div>
-      <div className="absolute top-1/2 left-1/4 w-24 h-24 bg-pink-300/20 rounded-full blur-lg animate-pulse" style={{animationDelay: '2s'}}></div>
-
+    <div className="min-h-screen bg-gray-50">
       <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
         <div className="glass-card p-8 w-full max-w-lg fade-in">
           {/* 返回按钮 */}
           <div className="text-center mb-6">
             <button
               onClick={() => router.push('/')}
-              className="flex items-center space-x-2 text-blue-600 hover:text-blue-700 transition-colors mx-auto font-medium"
+              className="flex items-center space-x-2 text-red-600 hover:text-red-700 transition-colors mx-auto font-medium"
             >
               <span className="text-xl">←</span>
               <span>返回主页</span>
@@ -108,7 +97,7 @@ export default function Register() {
 
           {/* 标题 */}
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-gradient-to-r from-red-600 to-red-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <span className="text-2xl">{step === 1 ? '🏫' : '👨‍👩‍👧‍👦'}</span>
             </div>
             <h1 className="text-3xl font-bold text-gray-800 mb-2">
@@ -123,15 +112,15 @@ export default function Register() {
           <div className="flex items-center justify-center mb-8">
             <div className="flex items-center space-x-4">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
-                step >= 1 ? 'bg-blue-500 text-white' : 'bg-gray-300 text-gray-700'
+                step >= 1 ? 'bg-red-600 text-white' : 'bg-gray-300 text-gray-700'
               }`}>
                 1
               </div>
               <div className={`w-12 h-1 ${
-                step >= 2 ? 'bg-blue-500' : 'bg-gray-300'
+                step >= 2 ? 'bg-red-600' : 'bg-gray-300'
               }`}></div>
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
-                step >= 2 ? 'bg-blue-500 text-white' : 'bg-gray-300 text-gray-700'
+                step >= 2 ? 'bg-red-600 text-white' : 'bg-gray-300 text-gray-700'
               }`}>
                 2
               </div>

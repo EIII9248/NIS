@@ -4,9 +4,9 @@
   "description": "清迈国际学校社区论坛",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 0.0.0.0",
     "lint": "next lint",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",

@@ -8,12 +8,15 @@ interface User {
   username: string;
   name: string;
   userType: string;
+  role?: string;
   isEmailVerified: boolean;
+  createdAt?: string;
 }
 
 interface AuthContextType {
   user: User | null;
   isLoggedIn: boolean;
+  token: string | null;
   login: (user: User, token: string) => void;
   logout: () => void;
 }
@@ -23,16 +26,18 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
     // 页面加载时检查localStorage中的登录状态
-    const token = localStorage.getItem('token');
+    const storedToken = localStorage.getItem('token');
     const userData = localStorage.getItem('user');
     
-    if (token && userData) {
+    if (storedToken && userData) {
       try {
         const user = JSON.parse(userData);
         setUser(user);
+        setToken(storedToken);
         setIsLoggedIn(true);
       } catch (error) {
         console.error('解析用户数据失败:', error);
@@ -42,10 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = (userData: User, token: string) => {
-    localStorage.setItem('token', token);
+  const login = (userData: User, tokenString: string) => {
+    localStorage.setItem('token', tokenString);
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
+    setToken(tokenString);
     setIsLoggedIn(true);
   };
 
@@ -53,11 +59,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
+    setToken(null);
     setIsLoggedIn(false);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoggedIn, token, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

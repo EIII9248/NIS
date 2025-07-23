@@ -29,6 +29,7 @@ model User {
   comments          Comment[]
   feedback          Feedback[]
   likes             Like[]
+  commentLikes      CommentLike[]
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -39,6 +40,7 @@ model School {
   id          String   @id @default(cuid())
   name        String   @unique
   nameEn      String?
+  abbreviation String?  // School abbreviation (e.g., CMIS, NIS)
   address     String
   email       String?
   phone       String?
@@ -47,6 +49,7 @@ model School {
   curriculum  String?
   founded     Int?
   logo        String?
+  sportsAwards String?  // JSON string containing sports awards and rankings
   posts       Post[]
   users       User[]
   feedback    Feedback[]
@@ -94,6 +97,10 @@ model Comment {
   author    User     @relation(fields: [authorId], references: [id])
   postId    String
   post      Post     @relation(fields: [postId], references: [id])
+  parentId  String?  // 父评论ID，用于回复功能
+  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id])
+  replies   Comment[] @relation("CommentReplies")
+  likes     CommentLike[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -110,6 +117,18 @@ model Like {
 
   @@unique([userId, postId])
   @@map("likes")
+}
+
+model CommentLike {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  commentId String
+  comment   Comment  @relation(fields: [commentId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, commentId])
+  @@map("comment_likes")
 }
 
 model Feedback {
