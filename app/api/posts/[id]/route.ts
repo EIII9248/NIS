@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
+import jwt from 'jsonwebtoken';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 // 删除帖子
 export async function DELETE(
@@ -7,7 +10,17 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const { userId } = await request.json();
+    // 验证用户身份
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json({ error: '未授权访问' }, { status: 401 });
+    }
+
+    const token = authHeader.substring(7);
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const userId = decoded.userId;
+    const userRole = decoded.role;
+
     const postId = params.id;
 
     if (!userId) {
@@ -30,10 +43,10 @@ export async function DELETE(
       );
     }
 
-    // 检查是否是帖子作者
-    if (post.authorId !== userId) {
+    // 检查权限：只有帖子作者或管理员才能删除帖子
+    if (post.authorId !== userId && userRole !== 'ADMIN') {
       return NextResponse.json(
-        { error: '只有帖子作者才能删除帖子' },
+        { error: '只有帖子作者或管理员才能删除帖子' },
         { status: 403 }
       );
     }

@@ -539,6 +539,32 @@ input, textarea, select {
   box-shadow: 0 4px 8px rgba(44, 62, 80, 0.3);
 }
 
+.status-admin {
+  background: linear-gradient(135deg, #fef2f2, #fee2e2);
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.status-admin:hover {
+  transform: scale(1.05) translateZ(0);
+  box-shadow: 0 4px 8px rgba(220, 38, 38, 0.2);
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  color: #b91c1c;
+}
+
+.status-anonymous {
+  background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+}
+
+.status-anonymous:hover {
+  transform: scale(1.05) translateZ(0);
+  box-shadow: 0 4px 8px rgba(107, 114, 128, 0.2);
+  background: linear-gradient(135deg, #e5e7eb, #d1d5db);
+  color: #4b5563;
+}
+
 /* 交互按钮 */
 .interaction-btn {
   background: var(--bg-white);

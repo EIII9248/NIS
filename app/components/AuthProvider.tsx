@@ -7,6 +7,8 @@ interface User {
   email: string;
   username: string;
   name: string;
+  bio?: string;
+  avatar?: string;
   userType: string;
   role?: string;
   isEmailVerified: boolean;
@@ -19,6 +21,8 @@ interface AuthContextType {
   token: string | null;
   login: (user: User, token: string) => void;
   logout: () => void;
+  updateUser: (userData: User) => void;
+  refreshUser: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -63,8 +67,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoggedIn(false);
   };
 
+  const updateUser = (userData: User) => {
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+    // 强制触发重新渲染
+    setIsLoggedIn(true);
+  };
+
+  const refreshUser = () => {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      try {
+        const user = JSON.parse(userData);
+        setUser(user);
+      } catch (error) {
+        console.error('刷新用户信息失败:', error);
+      }
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isLoggedIn, token, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoggedIn, token, login, logout, updateUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

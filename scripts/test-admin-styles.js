@@ -1,0 +1,16 @@
+console.log('🎨 管理员标签样式已更新！');
+console.log('');
+console.log('✅ 更新内容：');
+console.log('- 背景色：从深红色改为浅红色渐变');
+console.log('- 文字色：从白色改为红色 (#dc2626)');
+console.log('- 边框：添加了浅红色边框');
+console.log('- 悬停效果：更深的红色文字 (#b91c1c)');
+console.log('');
+console.log('📋 样式详情：');
+console.log('.status-admin {');
+console.log('  background: linear-gradient(135deg, #fef2f2, #fee2e2);');
+console.log('  color: #dc2626;');
+console.log('  border: 1px solid #fecaca;');
+console.log('}');
+console.log('');
+console.log('🔍 现在刷新页面，管理员标签应该显示为红色文字了！'); 

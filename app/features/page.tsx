@@ -210,10 +210,10 @@ export default function Features() {
           <div className="text-center mb-6 md:mb-8">
             <div className="glass-card p-4 md:p-8 mb-6 md:mb-8">
               <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-red-700 mb-3 md:mb-4">
-                清迈国际学校指南
+                {t('schools.school_guide')}
               </h1>
               <p className="text-base sm:text-lg md:text-xl text-gray-700 mb-4 md:mb-6 font-medium">
-                一站式了解清迈国际学校，获取详细招生信息
+                {t('schools.school_guide_subtitle')}
               </p>
               <div className="flex flex-wrap justify-center gap-2 md:gap-4">
                 <div className="flex items-center space-x-1 md:space-x-2 bg-red-50 px-2 md:px-4 py-1 md:py-2 rounded border border-red-200">

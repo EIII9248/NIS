@@ -1,364 +1,455 @@
 'use client';
 
-import { useState } from 'react';
-import { useLanguage } from '../contexts/LanguageContext';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useAuth } from '../components/AuthProvider';
+import { useLanguage } from '../contexts/LanguageContext';
 
-interface SchoolInfo {
+interface School {
   id: string;
   name: string;
   nameEn: string;
-  website: string;
-  address: string;
-  phone: string;
-  email: string;
-  admissionsEmail: string;
-  admissionsPhone: string;
-  description: string;
-  features: string[];
-  logo: string;
+  abbreviation: string;
 }
 
-const schools: SchoolInfo[] = [
-  {
-    id: 'nis',
-    name: '纳卡蒙托国际学校',
-    nameEn: 'Nakornpayap International School (NIS)',
-    website: 'https://www.nis.ac.th/',
-    address: '240 Moo 6, San Phi Sua, Muang, Chiang Mai 50300, Thailand',
-    phone: '+66 53 110 680',
-    email: 'info@nis.ac.th',
-    admissionsEmail: 'info@nis.ac.th',
-    admissionsPhone: '+66 53 110 680 ext. 0',
-    description: 'NIS成立于1993年，是一所综合性、世俗化的国际学校，使用美国课程体系，为全球社区所有年级的学生提供适合文化和语言需求的教育。',
-    features: [
-      '美国课程体系',
-      'K-12全年龄段教育',
-      'AP课程项目',
-      '艺术和体育项目',
-      '大学升学指导',
-      '现代化设施'
-    ],
-    logo: '🏫'
-  },
-  {
-    id: 'cmis',
-    name: '清迈国际学校',
-    nameEn: 'Chiang Mai International School (CMIS)',
-    website: 'https://cmis.ac.th/',
-    address: '13 Chetupon Rd. Chiang Mai, Thailand 50000',
-    phone: '+66 52 135072',
-    email: 'info@cmis.ac.th',
-    admissionsEmail: 'admissions@cmis.ac.th',
-    admissionsPhone: '+66 52 135072',
-    description: 'CMIS是清迈最古老的国际学校，由泰国基督教会拥有和运营，提供美国课程体系，在关怀的基督教社区中追求教育卓越。',
-    features: [
-      '美国课程体系',
-      '基督教背景',
-      '多元化教师团队',
-      'K-12教育',
-      '艺术和音乐项目',
-      '社区服务'
-    ],
-    logo: '⛪'
-  },
-  {
-    id: 'lanna',
-    name: '兰纳国际学校',
-    nameEn: 'Lanna International School Thailand (LIST)',
-    website: 'https://www.lannaist.ac.th/',
-    address: '166 Moo 10 Baan Waen, Hang Dong, Chiang Mai 50230, Thailand',
-    phone: '+66 52 000 838',
-    email: 'info@lannaist.ac.th',
-    admissionsEmail: 'admissions@lannaist.ac.th',
-    admissionsPhone: '+66 52 000 838',
-    description: 'LANNA成立于1993年，是泰国北部首屈一指的英国国际学校，为2-18岁学生提供优质教育，培养全球公民意识。',
-    features: [
-      '英国国家课程',
-      '剑桥国际课程',
-      '2-18岁全年龄段',
-      'STEAM实验室',
-      '体育设施',
-      '社区服务'
-    ],
-    logo: '🇬🇧'
-  },
-  {
-    id: 'ptis',
-    name: '普瑞姆国际学校',
-    nameEn: 'Prem Tinsulanonda International School (PTIS)',
-    website: 'https://ptis.ac.th/',
-    address: '234 Moo 3, Tambon Mae Rim, Amphur Mae Rim, Chiang Mai 50180, Thailand',
-    phone: '+66 53 301 500',
-    email: 'info@ptis.ac.th',
-    admissionsEmail: 'admissions@ptis.ac.th',
-    admissionsPhone: '+66 53 301 500',
-    description: 'PTIS是一所IB世界学校，提供从幼儿园到12年级的IB课程，致力于培养具有国际视野的终身学习者。',
-    features: [
-      'IB国际文凭课程',
-      'PYP、MYP、DP全体系',
-      '寄宿制学校',
-      '国际学生社区',
-      '艺术和体育项目',
-      '可持续发展教育'
-    ],
-    logo: '🌍'
-  }
+interface ParentPost {
+  id: string;
+  title: string;
+  content: string;
+  originalLanguage: string;
+  translatedContent?: string;
+  targetLanguage?: string;
+  isTranslated: boolean;
+  showTranslation?: boolean;
+  author: {
+    id: string;
+    name: string;
+    username: string;
+    userType: string;
+  };
+  school: {
+    id: string;
+    name: string;
+    nameEn: string;
+    abbreviation: string;
+  };
+  category: string;
+  parentLikes: Array<{
+    userId: string;
+  }>;
+  _count: {
+    parentComments: number;
+    parentLikes: number;
+  };
+  createdAt: string;
+}
+
+const categories = [
+  { value: 'all', label: '全部' },
+  { value: 'ADMISSION', label: '招生咨询' },
+  { value: 'ACADEMIC', label: '学术问题' },
+  { value: 'ADMINISTRATIVE', label: '行政管理' },
+  { value: 'OTHER', label: '其他问题' }
 ];
 
 export default function ParentCommunicationPage() {
+  const router = useRouter();
+  const { user, isLoggedIn } = useAuth();
   const { t } = useLanguage();
-  const [selectedSchool, setSelectedSchool] = useState<SchoolInfo | null>(null);
-  const [showModal, setShowModal] = useState(false);
+  const [posts, setPosts] = useState<ParentPost[]>([]);
+  const [schools, setSchools] = useState<School[]>([]);
+  const [selectedSchool, setSelectedSchool] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [showPostForm, setShowPostForm] = useState(false);
+  const [newPost, setNewPost] = useState({ 
+    title: '', 
+    content: '', 
+    schoolId: '', 
+    category: 'GENERAL' 
+  });
+  const [message, setMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
-  const handleSchoolClick = (school: SchoolInfo) => {
-    setSelectedSchool(school);
-    setShowModal(true);
+  useEffect(() => {
+    fetchSchools();
+    fetchPosts();
+  }, [selectedSchool, selectedCategory]);
+
+  // 处理URL参数，自动选择学校
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const schoolId = urlParams.get('schoolId');
+    if (schoolId) {
+      setSelectedSchool(schoolId);
+      // 同时设置发帖表单的学校选择
+      setNewPost(prev => ({ ...prev, schoolId }));
+    }
+  }, []);
+
+  const fetchSchools = async () => {
+    try {
+      const response = await fetch('/api/schools');
+      const data = await response.json();
+      if (response.ok) {
+        setSchools(data.schools);
+      }
+    } catch (error) {
+      console.error('获取学校列表失败:', error);
+    }
   };
 
-  const closeModal = () => {
-    setShowModal(false);
-    setSelectedSchool(null);
+  const fetchPosts = async () => {
+    try {
+      setIsLoading(true);
+      const params = new URLSearchParams();
+      if (selectedSchool !== 'all') params.append('schoolId', selectedSchool);
+      if (selectedCategory !== 'all') params.append('category', selectedCategory);
+      
+      const response = await fetch(`/api/parent-posts?${params}`);
+      const data = await response.json();
+      if (response.ok) {
+        setPosts(data.posts);
+      }
+    } catch (error) {
+      console.error('获取家长交流帖子失败:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmitPost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!isLoggedIn) {
+      setMessage('请先登录');
+      return;
+    }
+    
+    if (!newPost.schoolId) {
+      setMessage('请选择学校');
+      return;
+    }
+    
+    try {
+      const response = await fetch('/api/parent-posts', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+          ...newPost,
+          authorId: user?.id
+        })
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        setMessage('发帖成功！');
+        setNewPost({ title: '', content: '', schoolId: '', category: 'GENERAL' });
+        setShowPostForm(false);
+        fetchPosts();
+      } else {
+        setMessage(data.error || '发帖失败');
+      }
+    } catch (error) {
+      setMessage('网络错误');
+    }
+  };
+
+  const handleTranslate = async (postId: string, text: string, from: string, to: string) => {
+    try {
+      console.log('开始翻译:', { postId, text, from, to });
+      
+      const response = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, from, to })
+      });
+
+      const data = await response.json();
+      console.log('翻译响应:', data);
+      
+      if (response.ok) {
+        // 更新帖子的翻译状态
+        setPosts(prevPosts => 
+          prevPosts.map(post => 
+            post.id === postId 
+              ? { 
+                  ...post, 
+                  translatedContent: data.translatedText,
+                  isTranslated: true,
+                  targetLanguage: to
+                }
+              : post
+          )
+        );
+        console.log('翻译成功，已更新帖子状态');
+        return data.translatedText;
+      } else {
+        console.error('翻译API返回错误:', data.error);
+        alert('翻译失败: ' + (data.error || '未知错误'));
+      }
+    } catch (error) {
+      console.error('翻译失败:', error);
+      alert('翻译失败，请检查网络连接');
+    }
+    return text;
+  };
+
+  const getCategoryLabel = (category: string) => {
+    const cat = categories.find(c => c.value === category);
+    return cat ? cat.label : category;
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-red-50 to-red-100">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* 页面标题 */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">家长交流中心</h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            了解清迈主要国际学校的招生信息，与学校建立联系，为孩子的教育选择提供支持
+          <h1 className="text-4xl font-bold text-red-800 mb-4">{t('parent_communication.title')}</h1>
+          <p className="text-xl text-gray-700 max-w-3xl mx-auto">
+            家长与学校老师、招生办的交流平台，支持多语言翻译，促进家校沟通
           </p>
         </div>
 
-        {/* 学校列表 */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 mb-12">
-          {schools.map((school) => (
-            <div
-              key={school.id}
-              className="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow cursor-pointer"
-              onClick={() => handleSchoolClick(school)}
-            >
-              <div className="flex items-center space-x-4 mb-4">
-                <div className="text-4xl">{school.logo}</div>
-                <div>
-                  <h3 className="text-xl font-bold text-gray-800">{school.name}</h3>
-                  <p className="text-sm text-gray-600">{school.nameEn}</p>
-                </div>
-              </div>
-              
-              <p className="text-gray-700 mb-4 line-clamp-3">{school.description}</p>
-              
-              <div className="space-y-2 mb-4">
-                                 <div className="flex items-center space-x-2 text-sm text-gray-600">
-                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                   </svg>
-                   <a 
-                     href={`tel:${school.phone}`}
-                     className="hover:text-blue-600"
-                   >
-                     {school.phone}
-                   </a>
-                 </div>
-                                 <div className="flex items-center space-x-2 text-sm text-gray-600">
-                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                   </svg>
-                   <a 
-                     href={`mailto:${school.email}?subject=咨询 - ${school.name}`}
-                     className="hover:text-blue-600"
-                   >
-                     {school.email}
-                   </a>
-                 </div>
+        {/* 筛选和发帖区域 */}
+        <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
+          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
+            <div className="flex flex-col sm:flex-row gap-4">
+              {/* 学校选择 */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">选择学校</label>
+                <select
+                  value={selectedSchool}
+                  onChange={(e) => setSelectedSchool(e.target.value)}
+                  className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all">全部学校</option>
+                  {schools.map((school) => (
+                    <option key={school.id} value={school.id}>
+                      {school.name} ({school.abbreviation})
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {school.features.slice(0, 3).map((feature, index) => (
-                  <span
-                    key={index}
-                    className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full"
-                  >
-                    {feature}
-                  </span>
-                ))}
+              {/* 分类选择 */}
+              <div className="flex flex-col">
+                <label className="text-sm font-medium text-gray-700 mb-1">选择分类</label>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {categories.map((category) => (
+                    <option key={category.value} value={category.value}>
+                      {category.label}
+                    </option>
+                  ))}
+                </select>
               </div>
-
-              <button className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition-colors">
-                查看详细信息
-              </button>
             </div>
-          ))}
-        </div>
 
-        {/* 联系信息汇总 */}
-        <div className="bg-white rounded-lg shadow-lg p-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">招生联系信息汇总</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-gray-50">
-                  <th className="border border-gray-200 px-4 py-3 text-left font-semibold">学校名称</th>
-                  <th className="border border-gray-200 px-4 py-3 text-left font-semibold">招生电话</th>
-                  <th className="border border-gray-200 px-4 py-3 text-left font-semibold">招生邮箱</th>
-                  <th className="border border-gray-200 px-4 py-3 text-left font-semibold">地址</th>
-                  <th className="border border-gray-200 px-4 py-3 text-left font-semibold">网站</th>
-                </tr>
-              </thead>
-              <tbody>
-                {schools.map((school) => (
-                  <tr key={school.id} className="hover:bg-gray-50">
-                    <td className="border border-gray-200 px-4 py-3">
-                      <div>
-                        <div className="font-medium">{school.name}</div>
-                        <div className="text-sm text-gray-600">{school.nameEn}</div>
-                      </div>
-                    </td>
-                    <td className="border border-gray-200 px-4 py-3">
-                      <a href={`tel:${school.admissionsPhone}`} className="text-blue-600 hover:text-blue-800">
-                        {school.admissionsPhone}
-                      </a>
-                    </td>
-                    <td className="border border-gray-200 px-4 py-3">
-                      <a 
-                        href={`mailto:${school.admissionsEmail}?subject=招生咨询 - ${school.name}&body=尊敬的${school.name}招生办：%0D%0A%0D%0A您好！%0D%0A%0D%0A我想了解贵校的招生信息，包括：%0D%0A1. 入学要求和申请流程%0D%0A2. 学费和费用详情%0D%0A3. 课程设置和教学特色%0D%0A4. 校园设施和住宿安排%0D%0A5. 其他相关信息%0D%0A%0D%0A请提供详细的招生资料，谢谢！%0D%0A%0D%0A此致%0D%0A敬礼%0D%0A%0D%0A联系方式：%0D%0A姓名：%0D%0A电话：%0D%0A邮箱：`} 
-                        className="text-blue-600 hover:text-blue-800"
-                      >
-                        {school.admissionsEmail}
-                      </a>
-                    </td>
-                    <td className="border border-gray-200 px-4 py-3 text-sm">{school.address}</td>
-                    <td className="border border-gray-200 px-4 py-3">
-                      <a
-                        href={school.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-800"
-                      >
-                        访问网站
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {/* 发帖按钮 */}
+            {isLoggedIn && (
+              <button
+                onClick={() => setShowPostForm(!showPostForm)}
+                className="bg-red-700 hover:bg-red-800 text-white px-6 py-2 rounded-md transition-colors font-medium"
+              >
+                {showPostForm ? '取消发帖' : '发表帖子'}
+              </button>
+            )}
           </div>
-        </div>
 
-        {/* 学校详情模态框 */}
-        {showModal && selectedSchool && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-6">
-                  <div className="flex items-center space-x-4">
-                    <div className="text-5xl">{selectedSchool.logo}</div>
-                    <div>
-                      <h2 className="text-3xl font-bold text-gray-800">{selectedSchool.name}</h2>
-                      <p className="text-lg text-gray-600">{selectedSchool.nameEn}</p>
-                    </div>
+          {/* 发帖表单 */}
+          {showPostForm && (
+            <div className="mt-6 p-6 bg-gray-50 rounded-lg">
+              <form onSubmit={handleSubmitPost}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">选择学校 *</label>
+                    <select
+                      value={newPost.schoolId}
+                      onChange={(e) => setNewPost(prev => ({ ...prev, schoolId: e.target.value }))}
+                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      required
+                    >
+                      <option value="">请选择学校</option>
+                      {schools.map((school) => (
+                        <option key={school.id} value={school.id}>
+                          {school.name} ({school.abbreviation})
+                        </option>
+                      ))}
+                    </select>
                   </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">选择分类</label>
+                    <select
+                      value={newPost.category}
+                      onChange={(e) => setNewPost(prev => ({ ...prev, category: e.target.value }))}
+                      className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      {categories.slice(1).map((category) => (
+                        <option key={category.value} value={category.value}>
+                          {category.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">标题 *</label>
+                  <input
+                    type="text"
+                    value={newPost.title}
+                    onChange={(e) => setNewPost(prev => ({ ...prev, title: e.target.value }))}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="请输入标题"
+                    required
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">内容 *</label>
+                  <textarea
+                    value={newPost.content}
+                    onChange={(e) => setNewPost(prev => ({ ...prev, content: e.target.value }))}
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    rows={4}
+                    placeholder="请输入内容"
+                    required
+                  />
+                </div>
+                <div className="flex gap-2">
                   <button
-                    onClick={closeModal}
-                    className="text-gray-500 hover:text-gray-700 text-2xl"
+                    type="submit"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors"
                   >
-                    ×
+                    发表帖子
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowPostForm(false)}
+                    className="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-md transition-colors"
+                  >
+                    取消
                   </button>
                 </div>
+              </form>
+            </div>
+          )}
+        </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  {/* 左侧信息 */}
-                  <div>
-                    <h3 className="text-xl font-semibold mb-4">学校介绍</h3>
-                    <p className="text-gray-700 mb-6">{selectedSchool.description}</p>
+        {/* 消息提示 */}
+        {message && (
+          <div className="mb-6 p-4 bg-blue-100 border border-blue-400 text-blue-700 rounded">
+            {message}
+          </div>
+        )}
 
-                    <h3 className="text-xl font-semibold mb-4">联系方式</h3>
-                    <div className="space-y-3">
-                                             <div className="flex items-center space-x-3">
-                         <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                         </svg>
-                         <a 
-                           href={`tel:${selectedSchool.phone}`}
-                           className="text-gray-700 hover:text-blue-600"
-                         >
-                           总机: {selectedSchool.phone}
-                         </a>
-                       </div>
-                       <div className="flex items-center space-x-3">
-                         <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                         </svg>
-                         <a 
-                           href={`tel:${selectedSchool.admissionsPhone}`}
-                           className="text-gray-700 hover:text-blue-600"
-                         >
-                           招生办: {selectedSchool.admissionsPhone}
-                         </a>
-                       </div>
-                                             <div className="flex items-center space-x-3">
-                         <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                         </svg>
-                         <a 
-                           href={`mailto:${selectedSchool.email}?subject=咨询 - ${selectedSchool.name}`}
-                           className="text-gray-700 hover:text-blue-600"
-                         >
-                           邮箱: {selectedSchool.email}
-                         </a>
-                       </div>
-                      <div className="flex items-center space-x-3">
-                        <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span className="text-gray-700">{selectedSchool.address}</span>
-                      </div>
+        {/* 帖子列表 */}
+        <div className="space-y-6">
+          {isLoading ? (
+            <div className="text-center py-12">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+              <p className="mt-4 text-gray-600">加载中...</p>
+            </div>
+          ) : posts.length > 0 ? (
+            posts.map((post) => (
+              <div key={post.id} className="bg-white rounded-lg shadow-lg p-6">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold">
+                        {post.author.name.charAt(0).toUpperCase()}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-800">{post.author.name}</p>
+                      <p className="text-sm text-gray-600">{post.school.name}</p>
                     </div>
                   </div>
-
-                  {/* 右侧信息 */}
-                  <div>
-                    <h3 className="text-xl font-semibold mb-4">学校特色</h3>
-                    <div className="grid grid-cols-1 gap-2">
-                      {selectedSchool.features.map((feature, index) => (
-                        <div key={index} className="flex items-center space-x-2">
-                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                          <span className="text-gray-700">{feature}</span>
-                        </div>
-                      ))}
+                  <div className="text-right">
+                    <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mb-1">
+                      {getCategoryLabel(post.category)}
+                    </span>
+                    <p className="text-sm text-gray-600">
+                      {new Date(post.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+                
+                <h3 className="text-xl font-bold text-gray-800 mb-3">{post.title}</h3>
+                <div className="mb-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-gray-700">{post.content}</p>
+                    {post.isTranslated && post.translatedContent && (
+                      <button
+                        onClick={() => {
+                          setPosts(prevPosts => 
+                            prevPosts.map(p => 
+                              p.id === post.id 
+                                ? { ...p, showTranslation: !p.showTranslation }
+                                : p
+                            )
+                          );
+                        }}
+                        className="text-blue-600 hover:text-blue-700 text-sm font-medium ml-2"
+                      >
+                        {post.showTranslation ? '显示原文' : '显示翻译'}
+                      </button>
+                    )}
+                  </div>
+                  {post.isTranslated && post.translatedContent && post.showTranslation && (
+                    <div className="mt-3 p-3 bg-gray-50 rounded border-l-4 border-blue-500">
+                      <p className="text-sm text-gray-600 mb-1">翻译版本:</p>
+                      <p className="text-gray-700">{post.translatedContent}</p>
                     </div>
-
-                    <div className="mt-6 space-y-3">
-                      <a
-                        href={selectedSchool.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block w-full bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-md text-center transition-colors"
-                      >
-                        访问学校官网
-                      </a>
-                      <a
-                        href={`mailto:${selectedSchool.admissionsEmail}?subject=招生咨询 - ${selectedSchool.name}&body=尊敬的${selectedSchool.name}招生办：%0D%0A%0D%0A您好！%0D%0A%0D%0A我想了解贵校的招生信息，包括：%0D%0A1. 入学要求和申请流程%0D%0A2. 学费和费用详情%0D%0A3. 课程设置和教学特色%0D%0A4. 校园设施和住宿安排%0D%0A5. 其他相关信息%0D%0A%0D%0A请提供详细的招生资料，谢谢！%0D%0A%0D%0A此致%0D%0A敬礼%0D%0A%0D%0A联系方式：%0D%0A姓名：%0D%0A电话：%0D%0A邮箱：`}
-                        className="block w-full bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-md text-center transition-colors"
-                      >
-                        发送招生咨询邮件
-                      </a>
-                      <a
-                        href={`tel:${selectedSchool.admissionsPhone}`}
-                        className="block w-full bg-purple-600 hover:bg-purple-700 text-white py-3 px-4 rounded-md text-center transition-colors"
-                      >
-                        拨打招生电话
-                      </a>
-                    </div>
+                  )}
+                </div>
+                
+                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                  <div className="flex items-center space-x-4 text-sm text-gray-600">
+                    <span>💬 {post._count.parentComments} 条评论</span>
+                    <span>❤️ {post._count.parentLikes} 个点赞</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => router.push(`/parent-communication/post/${post.id}`)}
+                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                    >
+                      查看详情
+                    </button>
+                    <button
+                      onClick={async () => {
+                        await handleTranslate(post.id, post.content, 'zh', 'en');
+                      }}
+                      className="text-green-600 hover:text-green-700 text-sm font-medium"
+                    >
+                      {post.isTranslated ? '重新翻译' : '翻译'}
+                    </button>
                   </div>
                 </div>
               </div>
+            ))
+          ) : (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">💬</div>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">暂无帖子</h3>
+              <p className="text-gray-600 mb-4">快来发表第一个帖子，与学校建立联系吧！</p>
+              {isLoggedIn && (
+                <button
+                  onClick={() => setShowPostForm(true)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors"
+                >
+                  发表第一个帖子
+                </button>
+              )}
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

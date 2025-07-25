@@ -16,6 +16,11 @@ async function validatePostingPermission(userId: string) {
     return { allowed: false, reason: '邮箱未验证' };
   }
 
+  // 管理员可以发帖
+  if (user.role === 'ADMIN') {
+    return { allowed: true };
+  }
+
   // 检查用户类型
   if (user.userType === 'GUEST') {
     return { allowed: false, reason: '访客用户无法发帖' };
@@ -31,7 +36,7 @@ async function validatePostingPermission(userId: string) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { title, content, categoryId, authorId } = await request.json();
+    const { title, content, categoryId, authorId, isAnonymous, media } = await request.json();
 
     // 验证发帖权限
     const permission = await validatePostingPermission(authorId);
@@ -50,6 +55,8 @@ export async function POST(request: NextRequest) {
         authorId,
         categoryId: categoryId || null,
         published: true,
+        isAnonymous: isAnonymous || false,
+        media: media || null,
       },
       include: {
         author: {
@@ -93,13 +100,20 @@ export async function GET(request: NextRequest) {
 
     const posts = await prisma.post.findMany({
       where,
-      include: {
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        isAnonymous: true,
+        media: true,
+        createdAt: true,
         author: {
           select: {
             id: true,
             name: true,
             username: true,
-            userType: true
+            userType: true,
+            role: true
           }
         },
         category: true,

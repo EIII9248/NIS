@@ -12,18 +12,20 @@ export default function TopNavbar() {
   const { isLoggedIn, user, logout } = useAuth()
   const pathname = usePathname()
   const { t } = useLanguage()
+  
+
 
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200">
+    <nav className="bg-red-700 shadow-lg border-b border-red-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-14 md:h-16">
           {/* Logo and Brand */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-1 md:space-x-2">
-              <div className="w-6 h-6 md:w-8 md:h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xs md:text-sm">NIS</span>
+              <div className="w-6 h-6 md:w-8 md:h-8 bg-white rounded-lg flex items-center justify-center">
+                <span className="text-red-700 font-bold text-xs md:text-sm">清</span>
               </div>
-              <span className="text-base md:text-xl font-semibold text-gray-900">国际学校论坛</span>
+              <span className="text-base md:text-xl font-semibold text-white">{t('schools.title')}</span>
             </Link>
           </div>
 
@@ -31,27 +33,27 @@ export default function TopNavbar() {
           <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
             <Link 
               href="/" 
-              className="text-gray-700 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors"
+              className="text-white hover:text-red-200 px-3 py-2 text-sm font-medium transition-colors"
             >
               {t('nav.home')}
             </Link>
             <Link 
               href="/schools" 
-              className="text-gray-700 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors"
+              className="text-white hover:text-red-200 px-3 py-2 text-sm font-medium transition-colors"
             >
               {t('nav.schools')}
             </Link>
             <Link 
-              href="/school-members" 
-              className="text-gray-700 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors"
-            >
-              {t('nav.school_members')}
-            </Link>
-            <Link 
               href="/forum" 
-              className="text-gray-700 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors"
+              className="text-white hover:text-red-200 px-3 py-2 text-sm font-medium transition-colors"
             >
               {t('nav.forum')}
+            </Link>
+            <Link 
+              href="/parent-communication" 
+              className="text-white hover:text-red-200 px-3 py-2 text-sm font-medium transition-colors"
+            >
+              {t('parent_communication.parent_communication')}
             </Link>
           </div>
 
@@ -82,7 +84,7 @@ export default function TopNavbar() {
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  <span>个人主页</span>
+                  <span>{t('profile.title')}</span>
                 </Link>
                 <button
                   onClick={logout}
@@ -139,18 +141,18 @@ export default function TopNavbar() {
                 {t('nav.schools')}
               </Link>
               <Link 
-                href="/school-members" 
-                className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {t('nav.school_members')}
-              </Link>
-              <Link 
                 href="/forum" 
                 className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 {t('nav.forum')}
+              </Link>
+              <Link 
+                href="/parent-communication" 
+                className="block px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                家长交流
               </Link>
               
               {/* Mobile auth info */}

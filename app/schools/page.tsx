@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import SchoolLogo from '../components/SchoolLogo'
+import Link from 'next/link'
 
 interface School {
   id: string
   name: string
   nameEn?: string
+  abbreviation?: string
   description?: string
   address: string
   phone?: string
@@ -97,63 +99,31 @@ export default function SchoolsPage() {
               >
                 {/* 学校头部 */}
                 <div className="mb-6">
-                  <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-start gap-3 mb-4">
+                    <SchoolLogo 
+                      schoolName={school.name} 
+                      size={48} 
+                      className="w-12 h-12 flex-shrink-0"
+                    />
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <SchoolLogo 
-                          schoolName={school.name} 
-                          size={36} 
-                          className="w-9 h-9"
-                        />
+                      <div className="flex items-center gap-3 mb-2">
                         <h2 className="text-xl font-bold text-black">
                           {school.name}
                         </h2>
+                        {school.abbreviation && (
+                          <div className="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
+                            {school.abbreviation}
+                          </div>
+                        )}
                       </div>
-                      {school.nameEn && (
-                        <p className="text-sm text-black mb-3 font-medium">
-                          {school.nameEn}
-                        </p>
-                      )}
-                    </div>
-                    <div className="w-12 h-12 bg-gradient-to-r from-red-600 to-red-700 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <span className="text-white font-bold text-lg">
-                        {school.name.charAt(0)}
-                      </span>
                     </div>
                   </div>
                   
-                                     {(() => {
-                     // 根据学校名称获取对应的翻译键
-                     const getDescriptionKey = (schoolName: string) => {
-                       const nameLower = schoolName.toLowerCase()
-                       if (nameLower.includes('american pacific')) return 'schools.apis_description'
-                       if (nameLower.includes('chiang mai international') && !nameLower.includes('montessori')) return 'schools.cmis_description'
-                       if (nameLower.includes('montessori')) return 'schools.cmmis_description'
-                       if (nameLower.includes('christliche deutsche')) return 'schools.cdsc_description'
-                       if (nameLower.includes('grace international')) return 'schools.gis_description'
-                       if (nameLower.includes('lanna international')) return 'schools.list_description'
-                       if (nameLower.includes('meritton')) return 'schools.mbis_description'
-                       if (nameLower.includes('nakornpayap')) return 'schools.nis_description'
-                       if (nameLower.includes('panyaden')) return 'schools.pis_description'
-                       return null
-                     }
-                     
-                     const descriptionKey = getDescriptionKey(school.name)
-                     if (descriptionKey) {
-                       return (
-                         <p className="text-sm text-black leading-relaxed mb-4 font-medium">
-                           {t(descriptionKey)}
-                         </p>
-                       )
-                     }
-                     
-                     // 如果没有找到对应的翻译键，使用数据库中的描述
-                     return school.description ? (
+                     {school.description && (
                        <p className="text-sm text-black leading-relaxed mb-4 font-medium">
                          {school.description}
                        </p>
-                     ) : null
-                   })()}
+                     )}
                 </div>
 
                 {/* 学校信息 */}
@@ -181,30 +151,7 @@ export default function SchoolsPage() {
                      <div className="flex items-center space-x-3">
                        <span className="text-orange-500 text-lg">📚</span>
                        <p className="text-sm text-black font-medium">
-                         {(() => {
-                           // 根据课程信息获取对应的翻译键
-                           const getCurriculumKey = (curriculum: string) => {
-                             const curriculumLower = curriculum.toLowerCase()
-                             if (curriculumLower.includes('美国课程')) return 'curriculum.american'
-                             if (curriculumLower.includes('英国课程')) return 'curriculum.british'
-                             if (curriculumLower.includes('德国课程')) return 'curriculum.german'
-                             if (curriculumLower.includes('蒙台梭利') || curriculumLower.includes('montessori')) return 'curriculum.montessori'
-                             if (curriculumLower.includes('ib课程') || curriculumLower.includes('ib curriculum')) return 'curriculum.ib'
-                             if (curriculumLower.includes('新加坡课程')) return 'curriculum.singapore'
-                             if (curriculumLower.includes('佛教') || curriculumLower.includes('buddhist')) return 'curriculum.buddhist'
-                             if (curriculumLower.includes('k-12')) return 'curriculum.k12'
-                             if (curriculumLower.includes('igcse') || curriculumLower.includes('a-level')) return 'curriculum.igcse'
-                             return null
-                           }
-                           
-                           const curriculumKey = getCurriculumKey(school.curriculum)
-                           if (curriculumKey) {
-                             return t(curriculumKey)
-                           }
-                           
-                           // 如果没有找到对应的翻译键，使用数据库中的课程信息
-                           return school.curriculum
-                         })()}
+                         {school.curriculum}
                        </p>
                      </div>
                    )}
@@ -229,9 +176,12 @@ export default function SchoolsPage() {
                       {t('schools.visit_website')}
                     </a>
                   )}
-                  <button className="btn-gradient-secondary flex-1 text-sm py-2">
-                    {t('schools.send_feedback')}
-                  </button>
+                  <Link
+                    href={`/parent-communication?schoolId=${school.id}`}
+                    className="btn-gradient-secondary flex-1 text-sm py-2 text-center"
+                  >
+                    询问其他家长
+                  </Link>
                 </div>
               </div>
             ))}

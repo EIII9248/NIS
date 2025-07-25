@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
         email: true,
         username: true,
         userType: true,
+        role: true,
         createdAt: true,
       },
       orderBy: {

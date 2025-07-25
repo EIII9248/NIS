@@ -17,6 +17,7 @@ model User {
   password          String
   name              String?
   avatar            String?
+  bio               String?  // 用户简介
   role              String   @default("USER") // USER, ADMIN, SCHOOL_ADMIN
   userType          String   @default("SCHOOL_MEMBER") // SCHOOL_MEMBER, PARENT, GUEST
   schoolId          String?
@@ -25,11 +26,19 @@ model User {
   associatedEmail   String?  // 关联的家长邮箱
   associatedUser    User?    @relation("UserAssociation", fields: [associatedEmail], references: [email])
   associatedUsers   User[]   @relation("UserAssociation")
+  experience        Int      @default(0) // 用户经验值
+  lastCommentDate   DateTime? // 上次评论日期，用于检查每日首次评论
   posts             Post[]
   comments          Comment[]
   feedback          Feedback[]
   likes             Like[]
+  announcements     Announcement[]
   commentLikes      CommentLike[]
+  sentMessages      AdmissionMessage[] @relation("SentMessages")
+  parentPosts       ParentPost[] @relation("ParentPosts")
+  parentComments    ParentComment[] @relation("ParentComments")
+  parentLikes       ParentLike[] @relation("ParentLikes")
+  parentCommentLikes ParentCommentLike[] @relation("ParentCommentLikes")
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -53,6 +62,8 @@ model School {
   posts       Post[]
   users       User[]
   feedback    Feedback[]
+  admissionMessages AdmissionMessage[]
+  parentPosts ParentPost[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -75,6 +86,8 @@ model Post {
   title      String
   content    String
   published  Boolean  @default(false)
+  isAnonymous Boolean @default(false)  // 是否为匿名帖子
+  media      String?  // JSON string containing media files (images/videos)
   authorId   String
   author     User     @relation(fields: [authorId], references: [id])
   schoolId   String?
@@ -145,4 +158,101 @@ model Feedback {
   updatedAt DateTime @updatedAt
 
   @@map("feedback")
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  type      String   @default("GENERAL") // GENERAL, UPDATE, MAINTENANCE, FEATURE, STUDENT_COUNCIL, IMPORTANT_EVENT, SCHOOL_NEWS
+  targetSchool String? // NIS, CMIS, ALL
+  isActive  Boolean  @default(true)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("announcements")
+}
+
+model AdmissionMessage {
+  id        String   @id @default(cuid())
+  subject   String
+  content   String
+  senderId  String
+  sender    User     @relation("SentMessages", fields: [senderId], references: [id])
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id])
+  status    String   @default("PENDING") // PENDING, READ, REPLIED
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("admission_messages")
+}
+
+model ParentPost {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  originalLanguage String @default("zh") // zh, en, th
+  translatedContent String? // 翻译后的内容
+  targetLanguage String? // 目标语言
+  authorId  String
+  author    User     @relation("ParentPosts", fields: [authorId], references: [id])
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id])
+  category  String   @default("GENERAL") // GENERAL, ADMISSION, ACADEMIC, ADMINISTRATIVE, OTHER
+  isTranslated Boolean @default(false)
+  parentComments ParentComment[]
+  parentLikes ParentLike[]
+  views      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("parent_posts")
+}
+
+model ParentComment {
+  id        String   @id @default(cuid())
+  content   String
+  originalLanguage String @default("zh")
+  translatedContent String?
+  targetLanguage String?
+  authorId  String
+  author    User     @relation("ParentComments", fields: [authorId], references: [id])
+  postId    String
+  post      ParentPost @relation(fields: [postId], references: [id])
+  parentId  String?  // 父评论ID，用于回复功能
+  parent    ParentComment? @relation("ParentCommentReplies", fields: [parentId], references: [id])
+  replies   ParentComment[] @relation("ParentCommentReplies")
+  likes     ParentCommentLike[]
+  isTranslated Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("parent_comments")
+}
+
+model ParentLike {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("ParentLikes", fields: [userId], references: [id])
+  postId    String
+  post      ParentPost @relation(fields: [postId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@map("parent_likes")
+}
+
+model ParentCommentLike {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation("ParentCommentLikes", fields: [userId], references: [id])
+  commentId String
+  comment   ParentComment @relation(fields: [commentId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, commentId])
+  @@map("parent_comment_likes")
 } 

@@ -99,19 +99,7 @@ async function main() {
       founded: 1993,
       logo: '🇬🇧'
     },
-    {
-      name: 'Meritton British International School',
-      nameEn: 'Meritton British International School',
-      abbreviation: 'MBIS',
-      address: '99/79 Moo 1, Ban Waen, Hang Dong, Chiang Mai',
-      email: 'info@mbis.ac.th',
-      phone: '+66 52 030 063',
-      website: 'https://www.mbis.ac.th',
-      description: '小型英国课程国际学校，注重个性化教育',
-      curriculum: '英国课程',
-      founded: 2017,
-      logo: '🏰'
-    },
+
     {
       name: 'American Pacific International School',
       nameEn: 'American Pacific International School',
@@ -164,19 +152,7 @@ async function main() {
       founded: 1994,
       logo: '🇩🇪'
     },
-    {
-      name: 'Chiang Mai Montessori International School',
-      nameEn: 'Chiang Mai Montessori International School',
-      abbreviation: 'CMMIS',
-      address: '185/1 Moo 4, San Phisuea, Muang, Chiang Mai',
-      email: 'info@cmmis.ac.th',
-      phone: '+66 53 110 087',
-      website: 'https://www.cmmis.ac.th',
-      description: '采用蒙特梭利教育方法的国际学校',
-      curriculum: '蒙特梭利方法',
-      founded: 2007,
-      logo: '🌱'
-    },
+
     {
       name: 'Grace International School',
       nameEn: 'Grace International School',
@@ -228,24 +204,7 @@ async function main() {
         { sport: '游泳', award: '清迈游泳锦标赛', ranking: '第3名', year: 2022 }
       ])
     },
-    {
-      name: 'Dara Academy',
-      nameEn: 'Dara Academy',
-      abbreviation: 'DA',
-      address: '139 Moo 2, T. Suthep, A. Muang, Chiang Mai',
-      email: 'info@dara.ac.th',
-      phone: '+66 53 278 123',
-      website: 'https://www.dara.ac.th',
-      description: 'Dara Academy是一所历史悠久的双语学校，提供泰语和英语双语教育。学校拥有优秀的师资团队和现代化的教学设施，注重学术卓越和品格培养。',
-      curriculum: '双语课程（泰语/英语）',
-      founded: 1988,
-      logo: '🏛️',
-      sportsAwards: JSON.stringify([
-        { sport: '篮球', award: '清迈双语学校篮球联赛', ranking: '第1名', year: 2023 },
-        { sport: '足球', award: '清迈地区足球联赛', ranking: '第2名', year: 2023 },
-        { sport: '羽毛球', award: '清迈羽毛球锦标赛', ranking: '第1名', year: 2022 }
-      ])
-    },
+
     {
       name: 'Montfort College',
       nameEn: 'Montfort College',
@@ -264,24 +223,7 @@ async function main() {
         { sport: '排球', award: '北部地区排球联赛', ranking: '第1名', year: 2022 }
       ])
     },
-    {
-      name: 'Sacred Heart College',
-      nameEn: 'Sacred Heart College',
-      abbreviation: 'SHC',
-      address: '239 Moo 6, T. Suthep, A. Muang, Chiang Mai',
-      email: 'info@sacredheart.ac.th',
-      phone: '+66 53 278 789',
-      website: 'https://www.sacredheart.ac.th',
-      description: 'Sacred Heart College是一所天主教背景的双语学校，提供泰语和英语双语教育。学校拥有悠久的历史传统，注重培养学生的学术能力和道德品格。',
-      curriculum: '双语课程（泰语/英语）',
-      founded: 1947,
-      logo: '💝',
-      sportsAwards: JSON.stringify([
-        { sport: '篮球', award: '清迈双语学校篮球联赛', ranking: '第3名', year: 2023 },
-        { sport: '足球', award: '清迈地区足球联赛', ranking: '第3名', year: 2023 },
-        { sport: '游泳', award: '清迈游泳锦标赛', ranking: '第1名', year: 2022 }
-      ])
-    },
+
     {
       name: 'Prince Royal College',
       nameEn: 'Prince Royal College',
@@ -300,42 +242,8 @@ async function main() {
         { sport: '排球', award: '北部地区排球联赛', ranking: '第2名', year: 2022 }
       ])
     },
-    {
-      name: 'Chiang Mai Christian School',
-      nameEn: 'Chiang Mai Christian School',
-      abbreviation: 'CMCS',
-      address: '123 Moo 4, T. Suthep, A. Muang, Chiang Mai',
-      email: 'info@cmcs.ac.th',
-      phone: '+66 53 279 456',
-      website: 'https://www.cmcs.ac.th',
-      description: 'Chiang Mai Christian School是一所基督教背景的双语学校，提供泰语和英语双语教育。学校注重培养学生的基督教价值观和学术能力。',
-      curriculum: '双语课程（泰语/英语）',
-      founded: 1952,
-      logo: '✝️',
-      sportsAwards: JSON.stringify([
-        { sport: '篮球', award: '清迈双语学校篮球联赛', ranking: '第2名', year: 2022 },
-        { sport: '足球', award: '清迈地区足球联赛', ranking: '第1名', year: 2022 },
-        { sport: '羽毛球', award: '清迈羽毛球锦标赛', ranking: '第2名', year: 2022 }
-      ])
-    },
-    {
-      name: 'Chiang Mai International Preparatory School',
-      nameEn: 'Chiang Mai International Preparatory School',
-      abbreviation: 'CMIPS',
-      address: '456 Moo 3, T. Mae Hia, A. Muang, Chiang Mai',
-      email: 'info@cmips.ac.th',
-      phone: '+66 53 234 567',
-      website: 'https://www.cmips.ac.th',
-      description: 'CMIPS是一所国际预备学校，提供双语教育，为学生在国际学校或海外学习做准备。学校注重语言能力和跨文化交流能力的培养。',
-      curriculum: '双语课程（泰语/英语）',
-      founded: 2010,
-      logo: '🎯',
-      sportsAwards: JSON.stringify([
-        { sport: '足球', award: '清迈预备学校足球联赛', ranking: '第1名', year: 2023 },
-        { sport: '篮球', award: '清迈预备学校篮球联赛', ranking: '第1名', year: 2023 },
-        { sport: '游泳', award: '清迈游泳锦标赛', ranking: '第2名', year: 2022 }
-      ])
-    },
+
+
     {
       name: 'Singapore International School of Chiang Mai',
       nameEn: 'Singapore International School of Chiang Mai',

@@ -15,20 +15,14 @@ const realSchoolLogos: Record<string, string> = {
   'Prem Tinsulanonda International School': 'https://www.ptis.ac.th/images/logo.png',
   'Panyaden International School': 'https://www.panyaden.ac.th/images/logo.png',
   'Lanna International School Thailand': 'https://www.lanna.ac.th/images/logo.png',
-  'Meritton British International School': 'https://www.meritton.ac.th/images/logo.png',
   'American Pacific International School': 'https://www.apis.ac.th/images/logo.png',
   'Christliche Deutsche Schule Chiang Mai': 'https://www.cdsc.ac.th/images/logo.png',
-  'Chiang Mai Montessori International School': 'https://www.cmmis.ac.th/images/logo.png',
   'Grace International School': 'https://www.gis.ac.th/images/logo.png',
   'Singapore International School of Chiang Mai': 'https://www.sis.ac.th/images/logo.png',
   'Unity Concord International School': 'https://www.ucis.ac.th/images/logo.png',
   'Varee International School': 'https://www.varee.ac.th/images/logo.png',
-  'Dara Academy': 'https://www.dara.ac.th/images/logo.png',
   'Montfort College': 'https://www.montfort.ac.th/images/logo.png',
-  'Sacred Heart College': 'https://www.sacredheart.ac.th/images/logo.png',
   'Prince Royal College': 'https://www.prc.ac.th/images/logo.png',
-  'Chiang Mai Christian School': 'https://www.cmcs.ac.th/images/logo.png',
-  'Chiang Mai International Preparatory School': 'https://www.cmips.ac.th/images/logo.png',
 }
 
 // 备用校徽SVG数据（当真实图片加载失败时使用）
@@ -68,13 +62,7 @@ const fallbackLogos: Record<string, string> = {
       <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">LIS</text>
     </svg>
   `,
-  'Meritton British International School': `
-    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-      <rect width="48" height="48" fill="#1F2937" rx="8"/>
-      <circle cx="24" cy="24" r="16" fill="#374151"/>
-      <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">MBIS</text>
-    </svg>
-  `,
+
   'American Pacific International School': `
     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
       <rect width="48" height="48" fill="#B91C1C" rx="8"/>
@@ -89,13 +77,7 @@ const fallbackLogos: Record<string, string> = {
       <text x="24" y="28" text-anchor="middle" fill="#1F2937" font-family="Arial, sans-serif" font-size="10" font-weight="bold">CDSC</text>
     </svg>
   `,
-  'Chiang Mai Montessori International School': `
-    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-      <rect width="48" height="48" fill="#8B5CF6" rx="8"/>
-      <circle cx="24" cy="24" r="16" fill="#A78BFA"/>
-      <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">CMMIS</text>
-    </svg>
-  `,
+
   'Grace International School': `
     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
       <rect width="48" height="48" fill="#EC4899" rx="8"/>
@@ -124,13 +106,7 @@ const fallbackLogos: Record<string, string> = {
       <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">VIS</text>
     </svg>
   `,
-  'Dara Academy': `
-    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-      <rect width="48" height="48" fill="#F97316" rx="8"/>
-      <circle cx="24" cy="24" r="16" fill="#FB923C"/>
-      <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">DA</text>
-    </svg>
-  `,
+
   'Montfort College': `
     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
       <rect width="48" height="48" fill="#6366F1" rx="8"/>
@@ -138,13 +114,7 @@ const fallbackLogos: Record<string, string> = {
       <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">MC</text>
     </svg>
   `,
-  'Sacred Heart College': `
-    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-      <rect width="48" height="48" fill="#BE185D" rx="8"/>
-      <circle cx="24" cy="24" r="16" fill="#EC4899"/>
-      <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">SHC</text>
-    </svg>
-  `,
+
   'Prince Royal College': `
     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
       <rect width="48" height="48" fill="#7C2D12" rx="8"/>
@@ -152,20 +122,7 @@ const fallbackLogos: Record<string, string> = {
       <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">PRC</text>
     </svg>
   `,
-  'Chiang Mai Christian School': `
-    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-      <rect width="48" height="48" fill="#15803D" rx="8"/>
-      <circle cx="24" cy="24" r="16" fill="#16A34A"/>
-      <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">CMCS</text>
-    </svg>
-  `,
-  'Chiang Mai International Preparatory School': `
-    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-      <rect width="48" height="48" fill="#0891B2" rx="8"/>
-      <circle cx="24" cy="24" r="16" fill="#06B6D4"/>
-      <text x="24" y="28" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="10" font-weight="bold">CMIPS</text>
-    </svg>
-  `,
+
 }
 
 // 默认备用校徽

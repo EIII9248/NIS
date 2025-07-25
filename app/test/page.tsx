@@ -3,19 +3,12 @@
 import { useState } from 'react';
 
 export default function TestPage() {
-  const [testInput, setTestInput] = useState('');
-
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">测试输入框</h1>
-      <input
-        type="text"
-        value={testInput}
-        onChange={(e) => setTestInput(e.target.value)}
-        placeholder="在这里输入测试"
-        className="border border-gray-300 rounded px-3 py-2 w-full max-w-md"
-      />
-      <p className="mt-4">当前值: {testInput}</p>
+    <div className="min-h-screen bg-red-50 flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="text-4xl font-bold text-red-800 mb-4">测试页面</h1>
+        <p className="text-xl text-gray-700">路由工作正常！</p>
+      </div>
     </div>
-  );
+  )
 } 

@@ -33,7 +33,8 @@ export async function POST(request: NextRequest) {
       { 
         userId: user.id, 
         email: user.email,
-        userType: user.userType 
+        userType: user.userType,
+        role: user.role 
       },
       'your-secret-key', // 在生产环境中应该使用环境变量
       { expiresIn: '7d' }
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
         username: user.username,
         name: user.name,
         userType: user.userType,
+        role: user.role,
         isEmailVerified: user.isEmailVerified
       },
       token
