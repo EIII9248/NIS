@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     // 验证邮箱格式（只有非管理员注册才限制邮箱后缀）
     if (!isAdminRegistration && (!email || !email.endsWith('@nis.ac.th'))) {
       return NextResponse.json(
-        { error: '只有 @nis.ac.th 后缀的邮箱才能注册' },
+        { error: '只有输入学校邮箱才可以注册' },
         { status: 400 }
       );
     }
