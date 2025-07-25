@@ -6,8 +6,24 @@ export async function POST(request: NextRequest) {
   try {
     const { email, password, name, username, inviteCode } = await request.json();
 
-    // 验证邮箱格式
-    if (!email || !email.endsWith('@nis.ac.th')) {
+    // 验证邀请码
+    let userRole = 'SCHOOL_MEMBER';
+    let isAdminRegistration = false;
+    
+    if (inviteCode) {
+      if (inviteCode === 'longliveccp') {
+        userRole = 'ADMIN';
+        isAdminRegistration = true;
+      } else {
+        return NextResponse.json(
+          { error: '邀请码无效' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // 验证邮箱格式（只有非管理员注册才限制邮箱后缀）
+    if (!isAdminRegistration && (!email || !email.endsWith('@nis.ac.th'))) {
       return NextResponse.json(
         { error: '只有 @nis.ac.th 后缀的邮箱才能注册' },
         { status: 400 }
@@ -24,19 +40,6 @@ export async function POST(request: NextRequest) {
         { error: '该邮箱已被注册' },
         { status: 400 }
       );
-    }
-
-    // 验证邀请码
-    let userRole = 'SCHOOL_MEMBER';
-    if (inviteCode) {
-      if (inviteCode === 'longliveccp') {
-        userRole = 'ADMIN';
-      } else {
-        return NextResponse.json(
-          { error: '邀请码无效' },
-          { status: 400 }
-        );
-      }
     }
 
     // 加密密码

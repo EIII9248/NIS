@@ -234,7 +234,7 @@ export default function Register() {
                     placeholder="请输入邀请码（可选）"
                     className="input-modern w-full"
                   />
-                  <p className="text-xs text-gray-600 mt-1 font-medium">输入正确的邀请码可以成为管理员</p>
+
                 </div>
               </>
             ) : (
