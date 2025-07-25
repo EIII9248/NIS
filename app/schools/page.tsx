@@ -110,34 +110,36 @@ export default function SchoolsPage() {
 
           {/* 搜索框 */}
           <div className="glass-card p-4 md:p-6 mb-6 md:mb-8">
-            <div className="max-w-2xl mx-auto">
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <span className="text-gray-400 text-lg">🔍</span>
+            <div className="flex justify-end">
+              <div className="w-full max-w-md">
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <span className="text-gray-400 text-lg">🔍</span>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="搜索学校名称、缩写、课程类型..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-gray-700 placeholder-gray-400 font-medium"
+                  />
+                  {searchTerm && (
+                    <button
+                      onClick={() => setSearchTerm('')}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    >
+                      <span className="text-lg">✕</span>
+                    </button>
+                  )}
                 </div>
-                <input
-                  type="text"
-                  placeholder="搜索学校名称、缩写、课程类型..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-gray-700 placeholder-gray-400 font-medium"
-                />
                 {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm('')}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-                  >
-                    <span className="text-lg">✕</span>
-                  </button>
+                  <div className="mt-3 text-right">
+                    <span className="text-sm text-gray-600">
+                      找到 {filteredSchools.length} 所学校
+                    </span>
+                  </div>
                 )}
               </div>
-              {searchTerm && (
-                <div className="mt-3 text-center">
-                  <span className="text-sm text-gray-600">
-                    找到 {filteredSchools.length} 所学校
-                  </span>
-                </div>
-              )}
             </div>
           </div>
 
