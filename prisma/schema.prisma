@@ -16,6 +16,10 @@ model User {
   username          String   @unique
   password          String
   name              String?
+  gender            String?  // 性别: male, female
+  birthDate         DateTime? // 出生日期
+  age               Int?     // 年龄
+  schoolName        String?  // 学校名称
   avatar            String?
   bio               String?  // 用户简介
   role              String   @default("USER") // USER, ADMIN, SCHOOL_ADMIN

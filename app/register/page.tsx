@@ -11,6 +11,10 @@ export default function Register() {
     username: '',
     password: '',
     name: '',
+    gender: '',
+    birthDate: '',
+    age: '',
+    school: '',
     inviteCode: '',
     parentEmail: '',
     parentUsername: '',
@@ -26,6 +30,23 @@ export default function Register() {
       ...prev,
       [field]: value
     }));
+    
+    // 当出生日期改变时，自动计算年龄
+    if (field === 'birthDate' && value) {
+      const birthDate = new Date(value);
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      
+      setFormData(prev => ({
+        ...prev,
+        age: age.toString()
+      }));
+    }
   };
 
   const handleSubmit = async (e: any) => {
@@ -41,6 +62,10 @@ export default function Register() {
             username: formData.username,
             password: formData.password,
             name: formData.name,
+            gender: formData.gender,
+            birthDate: formData.birthDate,
+            age: formData.age,
+            school: formData.school,
             inviteCode: formData.inviteCode
           })
         });
@@ -160,7 +185,7 @@ export default function Register() {
                     placeholder="yourname@nis.ac.th"
                     className="input-modern w-full"
                   />
-                  <p className="text-xs text-gray-600 mt-1 font-medium">只有 @nis.ac.th 后缀的邮箱才能注册</p>
+                  <p className="text-xs text-gray-600 mt-1 font-medium">全清迈国际学校可以注册</p>
                 </div>
                 
                 <div>
@@ -189,6 +214,80 @@ export default function Register() {
                     placeholder="请输入真实姓名"
                     className="input-modern w-full"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-800 mb-3">
+                    性别 <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={formData.gender}
+                    onChange={(e) => handleInputChange('gender', e.target.value)}
+                    className="input-modern w-full"
+                  >
+                    <option value="">请选择性别</option>
+                    <option value="male">男生</option>
+                    <option value="female">女生</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-800 mb-3">
+                    出生日期 <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={formData.birthDate}
+                    onChange={(e) => handleInputChange('birthDate', e.target.value)}
+                    className="input-modern w-full"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-800 mb-3">
+                    年龄 <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.age}
+                    onChange={(e) => handleInputChange('age', e.target.value)}
+                    placeholder="年龄"
+                    min="1"
+                    max="100"
+                    className="input-modern w-full"
+                    readOnly
+                  />
+                  <p className="text-xs text-gray-600 mt-1 font-medium">根据出生日期自动计算</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-800 mb-3">
+                    学校 <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    required
+                    value={formData.school}
+                    onChange={(e) => handleInputChange('school', e.target.value)}
+                    className="input-modern w-full"
+                  >
+                    <option value="">请选择学校</option>
+                    <option value="NIS">纳卡蒙托国际学校 (NIS)</option>
+                    <option value="CMIS">清迈国际学校 (CMIS)</option>
+                    <option value="PTIS">普瑞姆国际学校 (PTIS)</option>
+                    <option value="LIST">兰纳国际学校 (LIST)</option>
+                    <option value="APIS">美国太平洋国际学校 (APIS)</option>
+                    <option value="SISCM">新加坡国际学校清迈分校 (SISCM)</option>
+                    <option value="UCIS">Unity Concord International School (UCIS)</option>
+                    <option value="GIS">清迈花园国际学校 (GIS)</option>
+                    <option value="CDSC">清迈德国基督教学校 (CDSC)</option>
+                    <option value="Varee">Varee International School</option>
+                    <option value="Grace">Grace International School</option>
+                    <option value="CCIS">清迈中文国际学校 (CCIS)</option>
+                    <option value="other">其他学校</option>
+                  </select>
                 </div>
                 
                 <div>

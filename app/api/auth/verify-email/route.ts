@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password, name, username, inviteCode } = await request.json();
+    const { email, password, name, username, gender, birthDate, age, school, inviteCode } = await request.json();
 
     // 验证邀请码
     let userRole = 'SCHOOL_MEMBER';
@@ -23,11 +23,31 @@ export async function POST(request: NextRequest) {
     }
 
     // 验证邮箱格式（只有非管理员注册才限制邮箱后缀）
-    if (!isAdminRegistration && (!email || !email.endsWith('@nis.ac.th'))) {
-      return NextResponse.json(
-        { error: '只有输入学校邮箱才可以注册' },
-        { status: 400 }
-      );
+    if (!isAdminRegistration) {
+      const allowedEmailSuffixes = [
+        '@apis.ac.th',
+        '@cmis.ac.th', 
+        '@cdsc.ac.th',
+        '@gisthailand.org',
+        '@list.ac.th',
+        '@montfort.ac.th',
+        '@nis.ac.th',
+        '@panyaden.ac.th',
+        '@ptis.ac.th',
+        '@prc.ac.th',
+        '@siscm.ac.th',
+        '@ucis.ac.th',
+        '@varee.ac.th'
+      ];
+      
+      const isValidEmail = allowedEmailSuffixes.some(suffix => email.endsWith(suffix));
+      
+      if (!email || !isValidEmail) {
+        return NextResponse.json(
+          { error: '全清迈国际学校可以注册' },
+          { status: 400 }
+        );
+      }
     }
 
     // 检查邮箱是否已存在
@@ -52,6 +72,10 @@ export async function POST(request: NextRequest) {
         username,
         password: hashedPassword,
         name,
+        gender,
+        birthDate: birthDate ? new Date(birthDate) : null,
+        age: age ? parseInt(age) : null,
+        schoolName: school,
         userType: 'SCHOOL_MEMBER',
         role: userRole,
         isEmailVerified: true, // 学校邮箱自动验证

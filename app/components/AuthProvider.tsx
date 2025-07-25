@@ -69,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const updateUser = (userData: User) => {
+    console.log('Updating user data:', userData); // 添加调试日志
     localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
     // 强制触发重新渲染

@@ -75,7 +75,7 @@ export default function TopNavbar() {
             {isLoggedIn ? (
               <div className="flex items-center space-x-2 md:space-x-3">
                 <span className="hidden sm:block text-gray-700 text-xs md:text-sm font-medium">
-                  {t('nav.welcome')}，{user?.name || user?.username}
+                  {t('nav.welcome')}，{user?.username}
                 </span>
                 <Link
                   href="/profile"

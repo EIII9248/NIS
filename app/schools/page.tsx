@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import SchoolLogo from '../components/SchoolLogo'
 import Link from 'next/link'
+import { getSchoolDetail, SchoolDetail } from '../data/schoolDetails'
 
 interface School {
   id: string
@@ -26,6 +27,8 @@ export default function SchoolsPage() {
   const [filteredSchools, setFilteredSchools] = useState<School[]>([])
   const [searchTerm, setSearchTerm] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [selectedSchool, setSelectedSchool] = useState<School | null>(null)
+  const [schoolDetail, setSchoolDetail] = useState<SchoolDetail | null>(null)
 
   useEffect(() => {
     const fetchSchools = async () => {
@@ -61,6 +64,21 @@ export default function SchoolsPage() {
       setFilteredSchools(filtered)
     }
   }, [searchTerm, schools])
+
+  // 处理学校点击
+  const handleSchoolClick = (school: School) => {
+    console.log('School clicked:', school.name) // 添加调试日志
+    setSelectedSchool(school)
+    const detail = getSchoolDetail(school.name)
+    console.log('School detail found:', detail) // 添加调试日志
+    setSchoolDetail(detail || null)
+  }
+
+  // 关闭详情弹窗
+  const closeDetail = () => {
+    setSelectedSchool(null)
+    setSchoolDetail(null)
+  }
 
   if (isLoading) {
     return (
@@ -110,7 +128,7 @@ export default function SchoolsPage() {
 
           {/* 搜索框 */}
           <div className="glass-card p-4 md:p-6 mb-6 md:mb-8">
-            <div className="flex justify-end">
+            <div className="flex justify-start">
               <div className="w-full max-w-md">
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -133,7 +151,7 @@ export default function SchoolsPage() {
                   )}
                 </div>
                 {searchTerm && (
-                  <div className="mt-3 text-right">
+                  <div className="mt-3 text-left">
                     <span className="text-sm text-gray-600">
                       找到 {filteredSchools.length} 所学校
                     </span>
@@ -148,91 +166,89 @@ export default function SchoolsPage() {
             {filteredSchools.map((school: School, index: number) => (
               <div 
                 key={school.id} 
-                className="post-card card-hover fade-in"
+                className="post-card card-hover fade-in cursor-pointer"
                 style={{ animationDelay: `${index * 0.1}s` }}
+                onClick={() => handleSchoolClick(school)}
               >
                 {/* 学校头部 */}
-                <div className="mb-6">
-                  <div className="flex items-start gap-3 mb-4">
-                    <SchoolLogo 
-                      schoolName={school.name} 
-                      size={48} 
-                      className="w-12 h-12 flex-shrink-0"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h2 className="text-xl font-bold text-black">
-                          {school.name}
-                        </h2>
-                        {school.abbreviation && (
-                          <div className="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
-                            {school.abbreviation}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                <div className="flex items-start space-x-3 mb-4">
+                  <SchoolLogo 
+                    schoolName={school.name} 
+                    size={48} 
+                    className="w-12 h-12 flex-shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-bold text-gray-900 mb-1">{school.name}</h3>
+                    {school.abbreviation && (
+                      <span className="inline-block bg-red-100 text-red-800 text-xs font-medium px-2 py-1 rounded">
+                        {school.abbreviation}
+                      </span>
+                    )}
                   </div>
-                  
-                     {school.description && (
-                       <p className="text-sm text-black leading-relaxed mb-4 font-medium">
-                         {school.description}
-                       </p>
-                     )}
                 </div>
 
-                {/* 学校信息 */}
-                <div className="space-y-3 mb-6">
-                  <div className="flex items-start space-x-3">
-                    <span className="text-blue-500 text-lg">📍</span>
-                    <p className="text-sm text-black flex-1 font-medium">{school.address}</p>
-                  </div>
-                  
+                {/* 学校描述 */}
+                <div className="mb-4">
+                  <p className="text-sm text-gray-600 mb-2">{school.description}</p>
+                  <p className="text-sm text-gray-500">{school.curriculum}</p>
+                </div>
+
+                {/* 学校地址 */}
+                <div className="flex items-start space-x-3 mb-4">
+                  <span className="text-blue-500 text-lg">📍</span>
+                  <a
+                    href={`https://www.google.com/maps/search/${encodeURIComponent(school.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-black flex-1 font-medium hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+                    title="在Google Maps中查看位置"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {school.address}
+                  </a>
+                </div>
+
+                {/* 学校联系信息 */}
+                <div className="space-y-2 mb-4">
                   {school.phone && (
                     <div className="flex items-center space-x-3">
                       <span className="text-green-500 text-lg">📞</span>
                       <p className="text-sm text-black font-medium">{school.phone}</p>
                     </div>
                   )}
-                  
                   {school.email && (
                     <div className="flex items-center space-x-3">
                       <span className="text-purple-500 text-lg">✉️</span>
                       <p className="text-sm text-black font-medium">{school.email}</p>
                     </div>
                   )}
-                  
-                                     {school.curriculum && (
-                     <div className="flex items-center space-x-3">
-                       <span className="text-orange-500 text-lg">📚</span>
-                       <p className="text-sm text-black font-medium">
-                         {school.curriculum}
-                       </p>
-                     </div>
-                   )}
-                  
-                  {school.founded && (
-                    <div className="flex items-center space-x-3">
-                      <span className="text-pink-500 text-lg">📅</span>
-                      <p className="text-sm text-black font-medium">{t('schools.founded_year')} {school.founded}</p>
-                    </div>
-                  )}
                 </div>
 
+                {/* 学校年份 */}
+                {school.founded && (
+                  <div className="flex items-center space-x-3 mb-4">
+                    <span className="text-orange-500 text-lg">📅</span>
+                    <p className="text-sm text-black font-medium">建校年份 {school.founded}</p>
+                  </div>
+                )}
+
                 {/* 操作按钮 */}
-                <div className="flex space-x-3 pt-4 border-t border-gray-100">
+                <div className="flex space-x-2">
                   {school.website && (
                     <a
                       href={school.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-gradient flex-1 text-center text-sm py-2"
+                      className="btn-gradient flex-1 text-center py-2 text-sm"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      {t('schools.visit_website')}
+                      访问官网
                     </a>
                   )}
                   <Link
                     href={`/parent-communication?schoolId=${school.id}`}
-                    className="btn-gradient-secondary flex-1 text-sm py-2 text-center"
+                    className="btn-gradient-secondary flex-1 text-center py-2 text-sm"
+                    onClick={(e) => e.stopPropagation()}
                   >
                     询问其他家长
                   </Link>
@@ -240,44 +256,160 @@ export default function SchoolsPage() {
               </div>
             ))}
           </div>
+        </div>
+      </div>
 
-          {/* 底部信息 */}
-          <div className="glass-card p-4 md:p-8 mt-8 md:mt-12 text-center">
-            <h3 className="text-lg md:text-xl font-semibold text-black mb-3 md:mb-4">
-              {t('schools.about_title')}
-            </h3>
-            <p className="text-black mb-4 md:mb-6 max-w-3xl mx-auto font-medium text-sm md:text-base">
-              {t('schools.about_description')}
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 md:gap-6">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center mx-auto mb-2">
-                  <span className="text-white text-lg">🌍</span>
+      {/* 学校详情弹窗 */}
+      {selectedSchool && schoolDetail && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+          onClick={closeDetail}
+        >
+          <div 
+            className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* 弹窗头部 */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <div className="flex items-center space-x-4">
+                <SchoolLogo 
+                  schoolName={selectedSchool.name} 
+                  size={48} 
+                  className="w-12 h-12"
+                />
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">{schoolDetail.name}</h2>
+                  <p className="text-gray-600">{selectedSchool.address}</p>
                 </div>
-                <p className="text-sm text-black font-medium">{t('schools.international_education')}</p>
               </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-teal-600 rounded-xl flex items-center justify-center mx-auto mb-2">
-                  <span className="text-white text-lg">📚</span>
-                </div>
-                <p className="text-sm text-black font-medium">{t('schools.diverse_curriculum')}</p>
+              <button
+                onClick={closeDetail}
+                className="text-gray-400 hover:text-gray-600 text-2xl font-bold"
+              >
+                ×
+              </button>
+            </div>
+
+            {/* 弹窗内容 */}
+            <div className="p-6 space-y-6">
+              {/* 校长信息 */}
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-blue-900 mb-2">👨‍🏫 校长</h3>
+                <p className="text-blue-800 font-medium">{schoolDetail.principal}</p>
               </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-red-600 rounded-xl flex items-center justify-center mx-auto mb-2">
-                  <span className="text-white text-lg">👥</span>
-                </div>
-                <p className="text-sm text-black font-medium">{t('schools.cultural_exchange')}</p>
+
+              {/* 学校使命 */}
+              <div className="bg-green-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-green-900 mb-2">🎯 学校使命</h3>
+                <p className="text-green-800">{schoolDetail.mission}</p>
               </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-600 rounded-xl flex items-center justify-center mx-auto mb-2">
-                  <span className="text-white text-lg">🎓</span>
+
+              {/* 学费信息 */}
+              <div className="bg-purple-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-purple-900 mb-4">💰 学费信息</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {schoolDetail.tuition.preK && (
+                    <div className="bg-white p-3 rounded border">
+                      <h4 className="font-semibold text-gray-800">Pre-K</h4>
+                      <p className="text-purple-700 font-medium">{schoolDetail.tuition.preK}</p>
+                    </div>
+                  )}
+                  <div className="bg-white p-3 rounded border">
+                    <h4 className="font-semibold text-gray-800">小学 (Elementary)</h4>
+                    <p className="text-purple-700 font-medium">{schoolDetail.tuition.elementary}</p>
+                  </div>
+                  <div className="bg-white p-3 rounded border">
+                    <h4 className="font-semibold text-gray-800">初中 (Middle School)</h4>
+                    <p className="text-purple-700 font-medium">{schoolDetail.tuition.middleSchool}</p>
+                  </div>
+                  <div className="bg-white p-3 rounded border">
+                    <h4 className="font-semibold text-gray-800">高中 (High School)</h4>
+                    <p className="text-purple-700 font-medium">{schoolDetail.tuition.highSchool}</p>
+                  </div>
                 </div>
-                <p className="text-sm text-black font-medium">{t('schools.quality_faculty')}</p>
+              </div>
+
+              {/* 学生信息 */}
+              <div className="bg-orange-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-orange-900 mb-4">👥 学生信息</h3>
+                <div className="space-y-4">
+                  <div className="bg-white p-3 rounded border">
+                    <h4 className="font-semibold text-gray-800 mb-1">📊 学生人数</h4>
+                    <p className="text-orange-700 font-medium">{schoolDetail.studentInfo.totalStudents}</p>
+                  </div>
+                  <div className="bg-white p-3 rounded border">
+                    <h4 className="font-semibold text-gray-800 mb-1">👨‍👩‍👧‍👦 班级人数</h4>
+                    <p className="text-orange-700 font-medium">{schoolDetail.studentInfo.classSize}</p>
+                  </div>
+                  <div className="bg-white p-3 rounded border">
+                    <h4 className="font-semibold text-gray-800 mb-1">🌍 国籍分布</h4>
+                    <p className="text-orange-700 font-medium">{schoolDetail.studentInfo.nationalityDistribution}</p>
+                  </div>
+                  {schoolDetail.studentInfo.notes && (
+                    <div className="bg-yellow-50 p-3 rounded border border-yellow-200">
+                      <h4 className="font-semibold text-yellow-800 mb-1">📝 备注</h4>
+                      <p className="text-yellow-700 text-sm">{schoolDetail.studentInfo.notes}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 学校基本信息 */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">📚 学校信息</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {selectedSchool.curriculum && (
+                    <div>
+                      <h4 className="font-semibold text-gray-700">课程体系</h4>
+                      <p className="text-gray-600">{selectedSchool.curriculum}</p>
+                    </div>
+                  )}
+                  {selectedSchool.founded && (
+                    <div>
+                      <h4 className="font-semibold text-gray-700">建校年份</h4>
+                      <p className="text-gray-600">{selectedSchool.founded}</p>
+                    </div>
+                  )}
+                  {selectedSchool.phone && (
+                    <div>
+                      <h4 className="font-semibold text-gray-700">联系电话</h4>
+                      <p className="text-gray-600">{selectedSchool.phone}</p>
+                    </div>
+                  )}
+                  {selectedSchool.email && (
+                    <div>
+                      <h4 className="font-semibold text-gray-700">邮箱</h4>
+                      <p className="text-gray-600">{selectedSchool.email}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* 操作按钮 */}
+              <div className="flex space-x-4 pt-4 border-t border-gray-200">
+                {selectedSchool.website && (
+                  <a
+                    href={selectedSchool.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-gradient flex-1 text-center py-3"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    访问官网
+                  </a>
+                )}
+                <Link
+                  href={`/parent-communication?schoolId=${selectedSchool.id}`}
+                  className="btn-gradient-secondary flex-1 text-center py-3"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  询问其他家长
+                </Link>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 } 

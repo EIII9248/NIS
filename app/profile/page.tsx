@@ -41,6 +41,10 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarMessage, setAvatarMessage] = useState('');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [showSuperAdminPanel, setShowSuperAdminPanel] = useState(false);
+  const [allUsers, setAllUsers] = useState<any[]>([]);
+  const [superAdminLoading, setSuperAdminLoading] = useState(false);
+  const [superAdminMessage, setSuperAdminMessage] = useState('');
 
   useEffect(() => {
     if (isLoggedIn && user) {
@@ -110,14 +114,14 @@ export default function ProfilePage() {
       const data = await response.json();
       
       if (response.ok) {
+        console.log('Username update response:', data); // 添加调试日志
         setUsernameMessage('用户名更新成功！');
         setShowChangeUsername(false);
         setNewUsername('');
         // 更新本地用户信息
         if (data.user) {
+          console.log('Calling updateUser with:', data.user); // 添加调试日志
           updateUser(data.user);
-          // 直接刷新页面以确保所有组件都更新
-          window.location.reload();
         }
       } else {
         setUsernameMessage(data.error || '更新失败，请重试');
@@ -259,6 +263,64 @@ export default function ProfilePage() {
     }
   };
 
+  // 超级管理员功能
+  const isSuperAdmin = user?.email === 'siriusha19@gmail.com';
+
+  const fetchAllUsers = async () => {
+    if (!isSuperAdmin) return;
+    
+    setSuperAdminLoading(true);
+    try {
+      const response = await fetch('/api/admin/manage-user-role', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setAllUsers(data.users);
+      } else {
+        console.error('获取用户列表失败');
+      }
+    } catch (error) {
+      console.error('获取用户列表失败:', error);
+    } finally {
+      setSuperAdminLoading(false);
+    }
+  };
+
+  const manageUserRole = async (targetUserId: string, action: 'grant_admin' | 'revoke_admin') => {
+    if (!isSuperAdmin) return;
+    
+    setSuperAdminLoading(true);
+    setSuperAdminMessage('');
+    
+    try {
+      const response = await fetch('/api/admin/manage-user-role', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ targetUserId, action }),
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        setSuperAdminMessage(data.message);
+        // 刷新用户列表
+        fetchAllUsers();
+      } else {
+        setSuperAdminMessage(data.error || '操作失败');
+      }
+    } catch (error) {
+      setSuperAdminMessage('网络错误，请重试');
+    } finally {
+      setSuperAdminLoading(false);
+    }
+  };
+
   if (!isLoggedIn) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-red-50 to-red-100 flex items-center justify-center">
@@ -310,7 +372,7 @@ export default function ProfilePage() {
               </button>
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">{user?.name || user?.username}</h1>
+              <h1 className="text-3xl font-bold text-gray-800">{user?.username}</h1>
               <p className="text-gray-600">{user?.email}</p>
               <p className="text-sm text-gray-500">
                 注册时间: {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('zh-CN') : '未知'}
@@ -400,6 +462,18 @@ export default function ProfilePage() {
                 <span className="mr-1">👥</span>
                 用户管理
               </Link>
+            )}
+            {isSuperAdmin && (
+              <button
+                onClick={() => {
+                  setShowSuperAdminPanel(true);
+                  fetchAllUsers();
+                }}
+                className="bg-red-800 hover:bg-red-900 text-white px-4 py-2 rounded-md transition-colors flex items-center border-2 border-red-300"
+              >
+                <span className="mr-1">👑</span>
+                超级管理员
+              </button>
             )}
           </div>
         </div>
@@ -825,6 +899,105 @@ export default function ProfilePage() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* 超级管理员面板 */}
+        {showSuperAdminPanel && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-hidden">
+              {/* 面板头部 */}
+              <div className="bg-gradient-to-r from-red-500 to-red-600 p-6 text-white">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h2 className="text-2xl font-bold mb-2">👑 超级管理员面板</h2>
+                    <p className="text-lg opacity-90">管理用户权限 - 仅限超级管理员</p>
+                  </div>
+                  <button
+                    onClick={() => setShowSuperAdminPanel(false)}
+                    className="text-white hover:text-gray-200 text-2xl"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+              
+              {/* 消息提示 */}
+              {superAdminMessage && (
+                <div className={`p-4 mx-6 mt-4 rounded-lg ${
+                  superAdminMessage.includes('成功') 
+                    ? 'bg-green-100 text-green-800 border border-green-200' 
+                    : 'bg-red-100 text-red-800 border border-red-200'
+                }`}>
+                  {superAdminMessage}
+                </div>
+              )}
+              
+              {/* 用户列表 */}
+              <div className="p-6 max-h-[60vh] overflow-y-auto">
+                {superAdminLoading ? (
+                  <div className="text-center py-12">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto"></div>
+                    <p className="text-gray-600 mt-4">加载中...</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {allUsers.map((user) => (
+                      <div key={user.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4">
+                            <div className="w-12 h-12 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                              <span className="text-white font-bold">
+                                {user.name?.charAt(0) || user.username?.charAt(0) || 'U'}
+                              </span>
+                            </div>
+                            <div>
+                              <h4 className="font-semibold text-gray-800">
+                                {user.name || user.username}
+                              </h4>
+                              <p className="text-sm text-gray-500">{user.email}</p>
+                              <div className="flex items-center space-x-2 mt-1">
+                                <span className={`text-xs px-2 py-1 rounded-full ${
+                                  user.role === 'ADMIN' 
+                                    ? 'bg-red-100 text-red-800' 
+                                    : 'bg-blue-100 text-blue-800'
+                                }`}>
+                                  {user.role === 'ADMIN' ? '👑 管理员' : '👤 普通用户'}
+                                </span>
+                                <span className="text-xs text-gray-400">
+                                  注册于 {new Date(user.createdAt).toLocaleDateString('zh-CN')}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* 操作按钮 */}
+                          <div className="flex space-x-2">
+                            {user.role !== 'ADMIN' ? (
+                              <button
+                                onClick={() => manageUserRole(user.id, 'grant_admin')}
+                                disabled={superAdminLoading}
+                                className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white px-3 py-1 rounded text-sm font-medium transition-colors"
+                              >
+                                设为管理员
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => manageUserRole(user.id, 'revoke_admin')}
+                                disabled={superAdminLoading}
+                                className="bg-red-600 hover:bg-red-700 disabled:bg-gray-400 text-white px-3 py-1 rounded text-sm font-medium transition-colors"
+                              >
+                                移除管理员
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         )}

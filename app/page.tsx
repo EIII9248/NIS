@@ -32,6 +32,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [showMemberModal, setShowMemberModal] = useState(false);
 
+
   useEffect(() => {
     setIsLoaded(true);
     if (isLoggedIn) {
@@ -52,6 +53,8 @@ export default function Home() {
       setLoading(false);
     }
   };
+
+
 
   const getSchoolInfo = (schoolName: string) => {
     const schoolInfo = {
@@ -354,6 +357,8 @@ export default function Home() {
             </div>
           </div>
         )}
+
+
 
         {/* 页脚 */}
         <footer className="bg-gray-800 py-4 md:py-6 mt-6 md:mt-8">
