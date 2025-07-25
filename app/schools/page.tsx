@@ -23,6 +23,8 @@ interface School {
 export default function SchoolsPage() {
   const { t } = useLanguage()
   const [schools, setSchools] = useState<School[]>([])
+  const [filteredSchools, setFilteredSchools] = useState<School[]>([])
+  const [searchTerm, setSearchTerm] = useState('')
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -32,6 +34,7 @@ export default function SchoolsPage() {
         if (response.ok) {
           const data = await response.json()
           setSchools(data.schools)
+          setFilteredSchools(data.schools)
         }
       } catch (error) {
         console.error('Failed to fetch schools:', error)
@@ -42,6 +45,22 @@ export default function SchoolsPage() {
 
     fetchSchools()
   }, [])
+
+  // 搜索功能
+  useEffect(() => {
+    if (searchTerm.trim() === '') {
+      setFilteredSchools(schools)
+    } else {
+      const filtered = schools.filter(school => 
+        school.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (school.nameEn && school.nameEn.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (school.abbreviation && school.abbreviation.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (school.description && school.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (school.curriculum && school.curriculum.toLowerCase().includes(searchTerm.toLowerCase()))
+      )
+      setFilteredSchools(filtered)
+    }
+  }, [searchTerm, schools])
 
   if (isLoading) {
     return (
@@ -75,7 +94,7 @@ export default function SchoolsPage() {
               <div className="flex flex-wrap justify-center gap-3 md:gap-6">
                 <div className="flex items-center space-x-1 md:space-x-2 bg-red-50 px-2 md:px-4 py-1 md:py-2 rounded border border-red-200">
                   <span className="text-lg md:text-xl">🏫</span>
-                  <span className="text-red-700 font-semibold text-sm md:text-base">{schools.length} {t('schools.schools_count')}</span>
+                  <span className="text-red-700 font-semibold text-sm md:text-base">{filteredSchools.length} {t('schools.schools_count')}</span>
                 </div>
                 <div className="flex items-center space-x-1 md:space-x-2 bg-blue-50 px-2 md:px-4 py-1 md:py-2 rounded border border-blue-200">
                   <span className="text-lg md:text-xl">🌍</span>
@@ -89,9 +108,42 @@ export default function SchoolsPage() {
             </div>
           </div>
 
+          {/* 搜索框 */}
+          <div className="glass-card p-4 md:p-6 mb-6 md:mb-8">
+            <div className="max-w-2xl mx-auto">
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span className="text-gray-400 text-lg">🔍</span>
+                </div>
+                <input
+                  type="text"
+                  placeholder="搜索学校名称、缩写、课程类型..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent text-gray-700 placeholder-gray-400 font-medium"
+                />
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                  >
+                    <span className="text-lg">✕</span>
+                  </button>
+                )}
+              </div>
+              {searchTerm && (
+                <div className="mt-3 text-center">
+                  <span className="text-sm text-gray-600">
+                    找到 {filteredSchools.length} 所学校
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* 学校列表 */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
-            {schools.map((school: School, index: number) => (
+            {filteredSchools.map((school: School, index: number) => (
               <div 
                 key={school.id} 
                 className="post-card card-hover fade-in"
