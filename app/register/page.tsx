@@ -11,6 +11,7 @@ export default function Register() {
     username: '',
     password: '',
     name: '',
+    inviteCode: '',
     parentEmail: '',
     parentUsername: '',
     parentPassword: '',
@@ -39,7 +40,8 @@ export default function Register() {
             email: formData.email,
             username: formData.username,
             password: formData.password,
-            name: formData.name
+            name: formData.name,
+            inviteCode: formData.inviteCode
           })
         });
 
@@ -219,6 +221,20 @@ export default function Register() {
                       )}
                     </button>
                   </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-semibold text-gray-800 mb-3">
+                    邀请码 <span className="text-gray-500">(可选)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.inviteCode}
+                    onChange={(e) => handleInputChange('inviteCode', e.target.value)}
+                    placeholder="请输入邀请码（可选）"
+                    className="input-modern w-full"
+                  />
+                  <p className="text-xs text-gray-600 mt-1 font-medium">输入正确的邀请码可以成为管理员</p>
                 </div>
               </>
             ) : (

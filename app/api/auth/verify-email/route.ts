@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password, name, username } = await request.json();
+    const { email, password, name, username, inviteCode } = await request.json();
 
     // 验证邮箱格式
     if (!email || !email.endsWith('@nis.ac.th')) {
@@ -26,6 +26,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 验证邀请码
+    let userRole = 'SCHOOL_MEMBER';
+    if (inviteCode) {
+      if (inviteCode === 'longliveccp') {
+        userRole = 'ADMIN';
+      } else {
+        return NextResponse.json(
+          { error: '邀请码无效' },
+          { status: 400 }
+        );
+      }
+    }
+
     // 加密密码
     const hashedPassword = await bcrypt.hash(password, 12);
 
@@ -37,18 +50,20 @@ export async function POST(request: NextRequest) {
         password: hashedPassword,
         name,
         userType: 'SCHOOL_MEMBER',
+        role: userRole,
         isEmailVerified: true, // 学校邮箱自动验证
       }
     });
 
     return NextResponse.json({
-      message: '注册成功',
+      message: inviteCode ? '注册成功！您已成为管理员' : '注册成功',
       user: {
         id: user.id,
         email: user.email,
         username: user.username,
         name: user.name,
         userType: user.userType,
+        role: user.role,
         isEmailVerified: user.isEmailVerified
       }
     });
