@@ -11,6 +11,7 @@ interface User {
   avatar?: string;
   userType: string;
   role?: string;
+  experience?: number;
   isEmailVerified: boolean;
   createdAt?: string;
 }

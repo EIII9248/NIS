@@ -9,7 +9,7 @@ interface CommentAuthor {
   name: string;
   username: string;
   userType: string;
-  role: string;
+  role?: string;
 }
 
 interface Comment {
@@ -37,7 +37,7 @@ interface RecursiveCommentProps {
   newReply: { [commentId: string]: string };
   onReplyChange: (commentId: string, value: string) => void;
   onCancelReply: (commentId: string) => void;
-  onOpenEmojiPicker: (fieldType: string) => void;
+  onOpenEmojiPicker?: (fieldType: string) => void;
 }
 
 const RecursiveComment: React.FC<RecursiveCommentProps> = ({
@@ -84,13 +84,13 @@ const RecursiveComment: React.FC<RecursiveCommentProps> = ({
             >
               {comment.author.name}
             </Link>
-                                    <span className={`status-badge ${
-                          comment.author.role === 'ADMIN' ? 'status-admin' : 
-                          comment.author.userType === 'SCHOOL_MEMBER' ? 'status-school' : 'status-parent'
-                        }`}>
-                          {comment.author.role === 'ADMIN' ? '管理员' : 
-                           comment.author.userType === 'SCHOOL_MEMBER' ? '学校成员' : '家长'}
-                        </span>
+            <span className={`status-badge ${
+              comment.author.role === 'ADMIN' ? 'status-admin' : 
+              comment.author.userType === 'SCHOOL_MEMBER' ? 'status-school' : 'status-parent'
+            }`}>
+              {comment.author.role === 'ADMIN' ? '管理员' : 
+               comment.author.userType === 'SCHOOL_MEMBER' ? '学校成员' : '家长'}
+            </span>
             <span className="text-xs text-gray-600 font-medium">
               {new Date(comment.createdAt).toLocaleDateString()}
             </span>
@@ -120,7 +120,7 @@ const RecursiveComment: React.FC<RecursiveCommentProps> = ({
                 className="flex items-center space-x-1 text-xs text-gray-600 hover:text-blue-600 transition-colors"
               >
                 <span className="text-xs">💬</span>
-                                        <span className="font-medium">{t('forum.reply')}</span>
+                <span className="font-medium">{t('forum.reply')}</span>
               </button>
             )}
             
@@ -144,7 +144,7 @@ const RecursiveComment: React.FC<RecursiveCommentProps> = ({
                 />
                 <button
                   type="button"
-                  onClick={() => onOpenEmojiPicker(`reply-${comment.id}`)}
+                  onClick={() => onOpenEmojiPicker?.(`reply-${comment.id}`)}
                   className="absolute top-1 right-1 text-lg hover:text-red-600 transition-colors"
                   title="添加表情包"
                 >
@@ -188,13 +188,6 @@ const RecursiveComment: React.FC<RecursiveCommentProps> = ({
                   onOpenEmojiPicker={onOpenEmojiPicker}
                 />
               ))}
-            </div>
-          )}
-
-          {/* 达到最大层级时的提示 */}
-          {level >= maxLevel && comment._count?.replies > 0 && (
-            <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-700">
-                              💡 {t('forum.max_reply_level')}
             </div>
           )}
         </div>

@@ -10,7 +10,7 @@ export async function GET(
     const postId = params.id;
 
     // 递归函数：获取评论的所有回复
-    const getCommentWithReplies = async (commentId: string) => {
+    const getCommentWithReplies = async (commentId: string): Promise<any> => {
       const comment = await prisma.parentComment.findUnique({
         where: { id: commentId },
         include: {
